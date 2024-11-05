@@ -23,6 +23,7 @@ exports.addUser = async (req, res) => {
         // إنشاء رمز التوثيق
         const payload = { user: { id: newUser[0].insertId, phone, role: 'user'  } };
         const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '24h' });
+        console.log(token)
         res.cookie('jwt', token, {
             httpOnly: true, // The cookie is not accessible via JavaScript
             // secure:true, 
@@ -63,6 +64,8 @@ exports.addUser = async (req, res) => {
         return res.status(400).json({ message: 'Invalid credentials' });
       }
   
+      // تحقق من وجود secretKey
+      const secretKey = process.env.JWT_SECRET;
 
   
   
@@ -72,6 +75,7 @@ exports.addUser = async (req, res) => {
         secretKey,
         { expiresIn: '24h' }
       );
+      console.log(token)
       res.cookie('jwt', token, {
         httpOnly: true, // The cookie is not accessible via JavaScript
         // secure:true, 
