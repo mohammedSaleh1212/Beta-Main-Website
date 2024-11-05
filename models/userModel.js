@@ -3,6 +3,7 @@ const db = require('../config/db'); // الاتصال بقاعدة البيان�
 
 const User = {
   getAllUsers: () => {
+    
     return db.query('SELECT id, username, email,phone, role FROM users');
   },
 

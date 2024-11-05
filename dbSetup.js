@@ -10,7 +10,7 @@ const connection = mysql.createConnection({
 
 // سكربتات SQL لإنشاء قاعدة البيانات والجداول
 const createDatabase = `CREATE DATABASE IF NOT EXISTS main_website;`;
-const useDatabase = `USE main_website;`;
+// const useDatabase = `USE main_website;`;
 const createTables = `
 CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
