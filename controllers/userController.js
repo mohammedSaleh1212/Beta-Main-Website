@@ -26,7 +26,7 @@ exports.addUser = async (req, res) => {
     const newUser = await UserModel.registerUser(f_name, l_name, phone, hashedPassword, 'user', email);
 
 
-    const payload = { user: { id: newUser[0].insertId, phone, role: 'user' } };
+    const payload = { user: { id: newUser.insertId, phone, role: 'user' } };
     const token = authService.generateToken(payload);
 
     res.cookie('jwt', token, {
@@ -36,7 +36,7 @@ exports.addUser = async (req, res) => {
     });
     res.json({
       msg: 'Registration successful',
-      id: newUser[0].insertId,
+      id: newUser.insertId,
       first_name: f_name,
       last_name: l_name,
       email: email,

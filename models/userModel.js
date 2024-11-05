@@ -11,23 +11,42 @@ const User = {
   },
 
   getUserByEmail: async(email) => {
-    const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
-    return rows;
+
+    try {
+      const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
+      return rows;
+
+    }
+    catch(error) {
+      throw new Error(`database error: ${error.message}`)
+    }
   },
 
   getUserByPhone: async(phone) => {
-    const [rows] = await db.query('SELECT * FROM users WHERE phone = ?', [phone]);
-    return rows;
+    try {
+
+      const [rows] = await db.query('SELECT * FROM users WHERE phone = ?', [phone]);
+      return rows;
+    }
+    catch(error) {
+      throw new Error(`database error: ${error.message}`)
+    }
     },
 
   createUser: (f_name , l_name , email,phone, hashedPassword, role) => {
     return db.query('INSERT INTO users (username, email,phone, password, role) VALUES (?, ?,?, ?, ?)', [username, email,phone, hashedPassword, role]);
   },
 
-  registerUser: (f_name , l_name ,phone , hashedPassword , role,email) =>{
-    return db.query('INSERT INTO users (f_name , l_name ,phone, password, role, email) VALUES (? , ? ,?, ?, ?, ?)', [f_name , l_name ,phone, hashedPassword, role,email]);
 
+  registerUser: async (f_name, l_name, phone, hashedPassword, role, email) => {
+    try {
+      const [result] = await db.query('INSERT INTO users (f_name, l_name, phone, password, role, email) VALUES (?, ?, ?, ?, ?, ?)', [f_name, l_name, phone, hashedPassword, role, email]);
+      return result; // Return the result to access insertId
+    } catch (error) {
+      throw new Error(`Database error: ${error.message}`); // Capture and throw the error
+    }
   },
+  
 
   updateUser: (id, fieldsToUpdate) => {
     const keys = Object.keys(fieldsToUpdate);
