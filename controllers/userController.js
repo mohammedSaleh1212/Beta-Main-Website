@@ -2,6 +2,8 @@ const UserModel = require('../models/userModel')
 const Joi = require('joi')
 const bcrypt = require('bcrypt')
 const authService = require('../services/authService')
+
+
 exports.addUser = async (req, res) => {
   const user = req.body;
   const { error } = validateRegisterUser(user)
