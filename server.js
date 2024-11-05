@@ -9,6 +9,10 @@ const cors = require('cors');
 const userRoutes = require('./routes/userRoutes')
 
 const app = express();
+if(!process.env.JWT_SECRET) {
+    console.log('FATAL ERROR : jwt private key is not defined')
+    process.exit(1)
+    }
 
 app.use(express.json());
 app.use(cors());
