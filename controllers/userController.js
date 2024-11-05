@@ -1,7 +1,7 @@
 const UserModel = require('../models/userModel')
 const Joi = require('joi')
 const bcrypt = require('bcrypt')
-const jwt = require('jsonwebtoken')
+const authService = require('../services/authService')
 exports.addUser = async (req, res) => {
   const user = req.body;
   const { error } = validateRegisterUser(user)
@@ -25,7 +25,8 @@ exports.addUser = async (req, res) => {
 
 
     const payload = { user: { id: newUser[0].insertId, phone, role: 'user' } };
-    const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '24h' });
+    const token = authService.generateToken(payload);
+
     res.cookie('jwt', token, {
       httpOnly: true,
       // secure:true, 
@@ -70,7 +71,7 @@ exports.login = async (req, res) => {
 
 
     const payload = { id: user.id, phone: user.phone, role: user.role };
-    const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '24h' });
+    const token = authService.generateToken(payload);
 
     res.cookie('jwt', token, {
       httpOnly: true,
