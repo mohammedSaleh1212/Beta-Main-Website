@@ -1,8 +1,12 @@
+require('dotenv').config(); // Load environment variables
+
 const express = require('express');
 const multer = require('multer');
 const nodemailer = require('nodemailer');
 const fs = require('fs');
 const cors = require('cors');
+
+const userRoutes = require('./routes/userRoutes')
 
 const app = express();
 
@@ -124,6 +128,7 @@ app.post('/api/contact-us',upload.none(), (req, res) => {
         res.json({ message: 'Contact email sent successfully!' });
     });
 });
+app.use('/api/users',userRoutes)
 
 
 
