@@ -10,13 +10,15 @@ const User = {
     return db.query('SELECT id, username, email,phone, role FROM users WHERE id = ?', [id]);
   },
 
-  getUserByEmail: (email) => {
-    return db.query('SELECT * FROM users WHERE email = ?', [email]);
+  getUserByEmail: async(email) => {
+    const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
+    return rows;
   },
 
-  getUserByPhone: (phone) => {
-    return db.query('SELECT * FROM users WHERE phone = ?', [phone]);
-  },
+  getUserByPhone: async(phone) => {
+    const [rows] = await db.query('SELECT * FROM users WHERE phone = ?', [phone]);
+    return rows;
+    },
 
   createUser: (f_name , l_name , email,phone, hashedPassword, role) => {
     return db.query('INSERT INTO users (username, email,phone, password, role) VALUES (?, ?,?, ?, ?)', [username, email,phone, hashedPassword, role]);
