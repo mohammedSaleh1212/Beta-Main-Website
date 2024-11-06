@@ -71,6 +71,11 @@ CREATE TABLE IF NOT EXISTS terms_of_use (
     en_content TEXT NOT NULL,
     ar_content TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS privacy_policy (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    en_content TEXT NOT NULL,
+    ar_content TEXT NOT NULL
+);
 
 
 

@@ -15,8 +15,7 @@ exports.getTermsOfUse = async (req, res) => {
 };
  exports.updateTerms = async (req, res) => {
     const { en_content, ar_content } = req.body;
-    console.log(ar_content)
-    console.log(en_content)
+ 
     const termsId = 1; // Assuming you're updating a single record
 
     try {
@@ -24,7 +23,6 @@ exports.getTermsOfUse = async (req, res) => {
                let fieldsToUpdate = {};
                if (en_content) fieldsToUpdate.en_content = en_content;
                if (ar_content) fieldsToUpdate.ar_content = ar_content;
-               console.log(fieldsToUpdate)
        
                // Call the model to update the terms in the database
                const result = await termsOfUseModel.updateTerms(termsId, fieldsToUpdate);

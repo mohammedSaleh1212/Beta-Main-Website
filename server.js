@@ -10,6 +10,7 @@ const userRoutes = require('./routes/userRoutes')
 const socialLinksRoutes = require('./routes/socialLinksRoutes')
 const openPositionsRoute = require('./routes/openPositionsRoute')
 const termOfUseRouter = require('./routes/termOfUseRoutes')
+const policyRouter = require('./routes/policyRoutes')
 
 const app = express();
 if(!process.env.JWT_SECRET) {
@@ -139,6 +140,7 @@ app.use('/api/users',userRoutes)
 app.use('/api/social',socialLinksRoutes)
 app.use('/api/position',openPositionsRoute)
 app.use('/api/terms',termOfUseRouter)
+app.use('/api/policy',policyRouter)
 
 
 
