@@ -46,6 +46,27 @@ CREATE TABLE IF NOT EXISTS social_media_links (
     href VARCHAR(255) NOT NULL            -- URL to the social media profile
 
 );
+CREATE TABLE IF NOT EXISTS open_positions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    en_title VARCHAR(255) NOT NULL,
+    en_description TEXT,                      -- English Description
+    en_department VARCHAR(255),
+    en_location VARCHAR(255),
+    en_type VARCHAR(100),
+    en_responsibilities LONGTEXT,             -- English Responsibilities (HTML)
+    en_qualifications LONGTEXT,               -- English Qualifications (HTML)
+    en_preferredSkills LONGTEXT,              -- English Preferred Skills (HTML)
+    
+    ar_title VARCHAR(255) NOT NULL,
+    ar_description TEXT,                      -- Arabic Description
+    ar_department VARCHAR(255),
+    ar_location VARCHAR(255),
+    ar_type VARCHAR(100),
+    ar_responsibilities LONGTEXT,             -- Arabic Responsibilities (HTML)
+    ar_qualifications LONGTEXT,               -- Arabic Qualifications (HTML)
+    ar_preferredSkills LONGTEXT
+);
+
 
 
 

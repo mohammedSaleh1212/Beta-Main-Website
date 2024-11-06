@@ -8,6 +8,7 @@ const cors = require('cors');
 
 const userRoutes = require('./routes/userRoutes')
 const socialLinksRoutes = require('./routes/socialLinksRoutes')
+const openPositionsRoute = require('./routes/openPositionsRoute')
 
 const app = express();
 if(!process.env.JWT_SECRET) {
@@ -135,6 +136,7 @@ app.post('/api/contact-us',upload.none(), (req, res) => {
 });
 app.use('/api/users',userRoutes)
 app.use('/api/social',socialLinksRoutes)
+app.use('/api/position',openPositionsRoute)
 
 
 
