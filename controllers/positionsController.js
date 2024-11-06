@@ -79,3 +79,26 @@ exports.updateOpenPosition = async (req, res) => {
         res.status(500).json({ message: 'Failed to update open position', error: error.message });
     }
 };
+exports.deletePosition = async (req, res) => {
+    try {
+        const { id } = req.params; // Get the ID from the request parameters
+
+        // Call the model's delete function
+        const result = await openPositionsModel.delete(id);
+
+        // If no rows were affected, the position was not found
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: 'Open position not found' });
+        }
+
+        // Successfully deleted the position
+        res.json({
+            message: 'Open position deleted successfully',
+            data: { id }
+        });
+
+    } catch (error) {
+        console.error('Error deleting position:', error.message);
+        res.status(500).json({ message: 'Failed to delete open position', error: error.message });
+    } 
+}

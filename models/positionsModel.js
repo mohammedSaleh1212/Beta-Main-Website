@@ -75,6 +75,20 @@ const Position = {
         } catch (error) {
             throw new Error(`Database error: ${error.message}`);
         }
+    },
+    delete: async (id) => {
+        try {
+            // SQL query to delete the open position by ID
+            const sql = 'DELETE FROM open_positions WHERE id = ?';
+
+            // Execute the query with the ID
+            const [result] = await db.query(sql, [id]);
+
+            return result;
+
+        } catch (error) {
+            throw new Error(`Database error: ${error.message}`);
+        }
     }
 }
 module.exports = Position
