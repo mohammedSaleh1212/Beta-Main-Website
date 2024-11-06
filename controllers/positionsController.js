@@ -43,3 +43,39 @@ exports.getAllOpenPositions = async (req, res) => {
         res.status(500).json({ message: 'Failed to retrieve open positions', error: error.message });
     }
 };
+exports.updateOpenPosition = async (req, res) => {
+    try {
+        const { id } = req.params; // Get the ID of the position from the URL
+        const updateData = req.body
+        const {
+            en_title, en_description, en_department, en_location, en_type, 
+            en_responsibilities, en_qualifications, en_preferredSkills,
+            ar_title, ar_description, ar_department, ar_location, ar_type, 
+            ar_responsibilities, ar_qualifications, ar_preferredSkills 
+        } = req.body;
+
+        // Call the model function to update the open position with only the provided data
+        const result = await openPositionsModel.update(id,updateData);
+
+        // If no rows were affected, return an error
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: 'Open position not found' });
+        }
+
+        // Send success response with the updated position data
+        res.json({
+            message: 'Open position updated successfully',
+            data: {
+                id, 
+                en_title, en_description, en_department, en_location, en_type, 
+                en_responsibilities, en_qualifications, en_preferredSkills,
+                ar_title, ar_description, ar_department, ar_location, ar_type, 
+                ar_responsibilities, ar_qualifications, ar_preferredSkills
+            }
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Failed to update open position', error: error.message });
+    }
+};

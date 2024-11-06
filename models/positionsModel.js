@@ -41,6 +41,40 @@ const Position = {
             console.error(error);
             throw new Error(`Database error: ${error.message}`);
         }
+    },
+    update: async (id, updateData) => {
+        try {
+            // Initialize fields array to hold the set part of the SQL
+            const fields = [];
+            const values = [];
+
+            // Dynamically add fields to the query only if they are present in the updateData
+            Object.keys(updateData).forEach((key) => {
+                if (updateData[key]) {
+                    fields.push(`${key} = ?`);
+                    values.push(updateData[key]);
+                }
+            });
+
+            // Check if any fields are provided
+            if (fields.length === 0) {
+                throw new Error('No fields to update');
+            }
+
+            // Construct SQL query dynamically
+            let sql = `UPDATE open_positions SET ${fields.join(', ')} WHERE id = ?`;
+            values.push(id); // Append the ID at the end to update the correct position
+
+ 
+
+            // Execute the query
+            const [result] = await db.query(sql, values);
+
+            return result;
+
+        } catch (error) {
+            throw new Error(`Database error: ${error.message}`);
+        }
     }
 }
 module.exports = Position
