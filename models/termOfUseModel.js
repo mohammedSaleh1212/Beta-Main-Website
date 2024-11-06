@@ -6,48 +6,43 @@ const termsOfUseModel = {
     getAll: async () => {
         try {
             const [results] = await db.query('SELECT * FROM terms_of_use');
-            return results;
+            return results[0];
         } catch (error) {
             throw new Error(`Database error: ${error.message}`);
         }
     },
 
-
-
-    updateTerm: async (id, en_content, ar_content) => {
+    updateTerms: async (id, fieldsToUpdate) => {
         try {
-            // Initialize the SQL query and parameters
+            // Dynamically build the SQL query based on the fields provided
             let sql = 'UPDATE terms_of_use SET ';
-            const fields = [];
             const values = [];
+            const fields = [];
 
-            // Add fields to be updated dynamically
-            if (en_content !== undefined) {
-                fields.push('en_content = ?');
-                values.push(en_content);
-            }
-            if (ar_content !== undefined) {
-                fields.push('ar_content = ?');
-                values.push(ar_content);
-            }
+            // Add the fields to the SQL query
+            Object.keys(fieldsToUpdate).forEach(field => {
+                fields.push(`${field} = ?`);  // Add field assignment like en_content = ?
+                values.push(fieldsToUpdate[field]);  // Add the value to the array
+            });
 
-            // If no fields are provided, return early
-            if (fields.length === 0) {
-                throw new Error('No fields to update');
-            }
-
-            // Append the WHERE clause
+            // Add the WHERE clause
             sql += fields.join(', ') + ' WHERE id = ?';
             values.push(id);
 
-            // Execute the query and return the result
+            // Execute the query
             const [result] = await db.query(sql, values);
+
+            // Log the result to inspect it
+            console.log('Query result:', result); // Check the result structure
+
             return result;
         } catch (error) {
             throw new Error(`Database error: ${error.message}`);
         }
-    },
+    }
+
 };
+
 
 module.exports = termsOfUseModel;
 

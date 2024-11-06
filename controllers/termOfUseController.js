@@ -13,27 +13,39 @@ exports.getTermsOfUse = async (req, res) => {
         res.status(500).json({ message: 'Failed to retrieve terms of use', error: error.message });
     }
 };
-exports.updateTermOfUse = async (req, res) => {
+ exports.updateTerms = async (req, res) => {
+    const { en_content, ar_content } = req.body;
+    console.log(ar_content)
+    console.log(en_content)
+    const termsId = 1; // Assuming you're updating a single record
+
     try {
-        const { id } = req.params;
-        const { en_content, ar_content } = req.body;
-
-        // Validate input
-        if (!en_content && !ar_content) {
-            return res.status(400).json({ message: 'Either English or Arabic content are required' });
-        }
-
-        const result = await termsOfUseModel.updateTerm(id, en_content, ar_content);
-
-        if (result.affectedRows === 0) {
-            return res.status(404).json({ message: 'Term of use not found' });
-        }
-
-        res.json({
-            message: 'Term of use updated successfully',
-            data: { id, en_content, ar_content }
-        });
+               // Dynamically build the update fields based on provided data
+               let fieldsToUpdate = {};
+               if (en_content) fieldsToUpdate.en_content = en_content;
+               if (ar_content) fieldsToUpdate.ar_content = ar_content;
+               console.log(fieldsToUpdate)
+       
+               // Call the model to update the terms in the database
+               const result = await termsOfUseModel.updateTerms(termsId, fieldsToUpdate);
+               
+           
+       
+               if (result.affectedRows > 0) {
+                   res.json({
+                       message: "Terms updated successfully",
+                       data: fieldsToUpdate
+                   });
+               } else {
+                   res.status(400).json({
+                       message: "No changes were made or terms not found"
+                   });
+               }
+       
     } catch (error) {
-        res.status(500).json({ message: 'Failed to update term of use', error: error.message });
+        res.status(500).json({
+            message: "Failed to update terms of use",
+            error: error.message
+        });
     }
 };
