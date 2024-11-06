@@ -66,6 +66,13 @@ CREATE TABLE IF NOT EXISTS open_positions (
     ar_qualifications LONGTEXT,               -- Arabic Qualifications (HTML)
     ar_preferredSkills LONGTEXT
 );
+CREATE TABLE IF NOT EXISTS terms_of_use (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    en_content TEXT NOT NULL,
+    ar_content TEXT NOT NULL
+);
+
+
 
 
 
