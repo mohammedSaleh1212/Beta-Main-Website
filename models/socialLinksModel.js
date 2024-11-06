@@ -1,41 +1,67 @@
-const db = require('../config/db')
+const db = require('../config/db');  // Assuming db.js handles the connection
 
 const Social = {
-    getAll:async() => {
+    // Get all social media links
+    getAll: async () => {
         try {
             const [results] = await db.query('SELECT * FROM social_media_links');
-            return results;
+            return results;  // Returns an array of social media links
         } catch (error) {
-            throw new Error(`database error: ${error.message}`); // Propagate error to be handled by controller
+            throw new Error(`Database error: ${error.message}`); // Propagate error to be handled by controller
         }
-    
     },
-    update:async(id,platform_name,profile_url) => {
+
+    // Update a social media link by ID
+    update: async (id, ar_title, en_title, icon_name, href) => {
         try {
-        // Construct the SQL query dynamically based on provided fields
-        let sql = 'UPDATE social_media_links SET ';
-        const fields = [];
-        const values = [];
+            // Construct the SQL query dynamically based on provided fields
+            let sql = 'UPDATE social_media_links SET ';
+            const fields = [];
+            const values = [];
 
-        if (platform_name) {
-            fields.push('platform_name = ?');
-            values.push(platform_name);
-        }
-        if (profile_url) {
-            fields.push('profile_url = ?');
-            values.push(profile_url);
-        }
+            // Only include fields that were passed in the request body
+            if (ar_title) {
+                fields.push('ar_title = ?');
+                values.push(ar_title);
+            }
+            if (en_title) {
+                fields.push('en_title = ?');
+                values.push(en_title);
+            }
+            if (icon_name) {
+                fields.push('icon_name = ?');
+                values.push(icon_name);
+            }
+            if (href) {
+                fields.push('href = ?');
+                values.push(href);
+            }
 
-        sql += fields.join(', ') + ' WHERE id = ?';
-        values.push(id);
+            // Add the ID condition for the WHERE clause
+            sql += fields.join(', ') + ' WHERE id = ?';
+            values.push(id);
 
-        // Execute the query and return the result
-        const [result] = await db.query(sql, values);
-        return result;
+            // Execute the query and return the result
+            const [result] = await db.query(sql, values);
+            return result;
+        } catch (error) {
+            throw new Error(`Database error: ${error.message}`);
         }
-        catch(error) {
-            throw new Error(`database errorL ${error.message}`)
+    },
+
+    // Create a new social media link
+    create: async (ar_title, en_title, icon_name, href) => {
+        try {
+            const sql = `
+                INSERT INTO social_media_links (ar_title, en_title, icon_name, href)
+                VALUES (?, ?, ?, ?)
+            `;
+            const [result] = await db.query(sql, [ar_title, en_title, icon_name, href]);
+            return result;  // Returns the result with insertId
+        } catch (error) {
+            throw new Error(`Database error: ${error.message}`);
         }
     }
-}
-module.exports = Social
+};
+
+module.exports = Social;

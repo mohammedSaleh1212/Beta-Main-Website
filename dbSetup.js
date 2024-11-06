@@ -39,11 +39,15 @@ CREATE TABLE IF NOT EXISTS service_features (
     FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
 );
 CREATE TABLE IF NOT EXISTS social_media_links (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    platform_name VARCHAR(100) UNIQUE, -- e.g., 'Facebook', 'Twitter'
-    profile_url VARCHAR(255)        -- URL to the social media profile
+    id INT AUTO_INCREMENT PRIMARY KEY,     -- Unique identifier for each social media link
+    ar_title VARCHAR(255) NOT NULL,         -- Title in Arabic (e.g., 'فيسبوك')
+    en_title VARCHAR(255) NOT NULL,         -- Title in English (e.g., 'Facebook')
+    icon_name VARCHAR(100) NOT NULL,        -- Icon name, e.g., 'fa-facebook'
+    href VARCHAR(255) NOT NULL            -- URL to the social media profile
 
 );
+
+
 
 `
 
