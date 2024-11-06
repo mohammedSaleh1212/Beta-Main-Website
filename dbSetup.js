@@ -23,6 +23,28 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS services (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    button_text VARCHAR(100),     -- Text for the button
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS service_features (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    service_id INT,                     -- Foreign key to services table
+    feature_name VARCHAR(100),          -- Name of the feature (e.g., 'Design', 'Speed', 'Security')
+    feature_icon VARCHAR(255),          -- Icon for the feature (optional)
+    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS social_media_links (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    platform_name VARCHAR(100) UNIQUE, -- e.g., 'Facebook', 'Twitter'
+    profile_url VARCHAR(255)        -- URL to the social media profile
+
+);
+
 `
 
 

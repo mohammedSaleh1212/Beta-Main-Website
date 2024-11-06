@@ -34,9 +34,9 @@ const User = {
     }
     },
 
-  createUser: (f_name , l_name , email,phone, hashedPassword, role) => {
-    return db.query('INSERT INTO users (username, email,phone, password, role) VALUES (?, ?,?, ?, ?)', [username, email,phone, hashedPassword, role]);
-  },
+  // createUser: (f_name , l_name , email,phone, hashedPassword, role) => {
+  //   return db.query('INSERT INTO users (username, email,phone, password, role) VALUES (?, ?,?, ?, ?)', [username, email,phone, hashedPassword, role]);
+  // },
 
 
   registerUser: async (f_name, l_name, phone, hashedPassword, role, email) => {
@@ -100,7 +100,7 @@ const User = {
       return result.length > 0
     }
     catch(error) {
-      throw new Error('Database error: failed to check if the user exists')
+      throw new Error(`Database error: ${error.message} `)
     }
   }
 
