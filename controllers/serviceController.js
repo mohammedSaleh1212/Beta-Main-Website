@@ -1,4 +1,6 @@
 const Joi = require('joi')
+const db = require('../config/db')
+const iconModel = require('../models/serviceIconModel')
 const serviceModel = require('../models/serviceModel')
 
 
@@ -49,29 +51,67 @@ exports.getServices = async(req,res) => {
         });
     }
 }
-exports.updateService = async(req,res) => {
+exports.updateService = async (req, res) => {
     const serviceId = req.params.id;  // Assuming the service ID is in the URL
     const updateData = req.body
+    console.log(updateData)
+    const serviceFields = {
+        en_title: updateData.en_title,
+        ar_title: updateData.ar_title,
+        en_description: updateData.en_description,
+        ar_description: updateData.ar_description
+    };
 
-    // Validate the incoming request data
     const { error } = validateUpdateService(updateData)
-    if(error) return res.status(400).send(error.details[0].message)
-
+    if (error) return res.status(400).send(error.details[0].message)
+    let connection
 
     try {
-        // Call the model function to update the service
-        const result = await serviceModel.update(serviceId, updateData);
+        connection = await db.getConnection()
+        await connection.beginTransaction()
 
+   
+        const serviceUpdateData = {};
+        for (let key in serviceFields) {
+            if (serviceFields[key]) {
+                serviceUpdateData[key] = serviceFields[key];
+            }
+        }
+        console.log(Object.keys(serviceUpdateData))
+
+        if (Object.keys(serviceUpdateData).length > 0) {
+            await serviceModel.update(connection, serviceId, serviceUpdateData);
+        }
+
+        // Delete icons if any icon IDs are provided
+        // if (updateData.delete_icon_ids && updateData.delete_icon_ids.length > 0) {
+        //     await iconModel.deleteIcons(connection, serviceId, updateData.delete_icon_ids);
+        // }
+        // if (updateData.newIcons && updateData.newIcons.length > 0) {
+        //     await iconModel.addIcons(connection, serviceId, updateData.newIcons);
+        // }
+
+        // Update icons if any icon updates are provided
+        console.log(updateData.icons_to_update)
+        if (updateData.icons_to_update && updateData.icons_to_update.length > 0) {
+            await iconModel.updateIcons(connection, serviceId, updateData.icons_to_update);
+        }
+        await connection.commit()
         return res.status(200).json({
             success: true,
-            message: result.message
+            message: 'service updated successfully'
         });
     } catch (err) {
+        // Rollback transaction if any error occurs
+        await connection.rollback();
         return res.status(500).json({
             success: false,
             message: 'An error occurred while updating the service',
             error: err.message
         });
+    }
+    finally {
+        connection.release();
     }
 }
  exports.deleteService = async(req, res) =>{
@@ -109,19 +149,27 @@ function validateService(service){
     });
     return serviceSchema.validate(service)
 }
-function validateUpdateService(updateData){
+function validateUpdateService(updateData) {
 
-// Schema for validating the update request
-const serviceUpdateSchema = Joi.object({
-    en_title: Joi.string().max(255).optional(),
-    ar_title: Joi.string().max(255).optional(),
-    en_description: Joi.string().optional(),
-    ar_description: Joi.string().optional(),
-    icons: Joi.array().items(Joi.object({
-        icon_name: Joi.string().required(),
-        en_title: Joi.string().max(255).required(),
-        ar_title: Joi.string().max(255).required()
-    })).optional()
-});
+
+    const serviceUpdateSchema = Joi.object({
+        en_title: Joi.string().max(255).optional(),
+        ar_title: Joi.string().max(255).optional(),
+        en_description: Joi.string().optional(),
+        ar_description: Joi.string().optional(),
+        delete_icon_ids: Joi.array().items(Joi.number().integer()).optional(),
+        new_icons: Joi.array().items(Joi.object({
+            icon_name: Joi.string().required(),
+            en_title: Joi.string().max(255).required(),
+            ar_title: Joi.string().max(255).required()
+        })).optional(),
+        icons_to_update: Joi.array().items(Joi.object({
+            id: Joi.number().integer().required(),
+            icon_name: Joi.string().optional(),
+            ar_title: Joi.string().max(255).optional(),
+            en_title: Joi.string().max(255).optional(),
+
+        })).optional()
+    });
     return serviceUpdateSchema.validate(updateData)
 }

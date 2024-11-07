@@ -1,4 +1,5 @@
 const db = require('../config/db')
+
 const Service = {
     create:async(service) => {
         const connection = await db.getConnection()
@@ -90,18 +91,12 @@ const Service = {
         connection.release();
     }
     },
-    update: async (serviceId, updateFields) => {
-        const connection = await db.getConnection();
-
+    update:async(connection, serviceId, updateFields) => {
         try {
-            // Begin transaction to ensure atomicity
-            await connection.beginTransaction();
-    
-            // Build the SET clause and the values for the UPDATE query dynamically
+            // Dynamically build the SET clause and values for the update query
             const setClause = [];
             const values = [];
     
-            // Dynamically add fields to update in the services table
             for (const key in updateFields) {
                 if (updateFields[key] !== undefined && key !== 'icons') {
                     setClause.push(`${key} = ?`);
@@ -113,44 +108,16 @@ const Service = {
                 throw new Error('No valid fields to update');
             }
     
-            // Add the serviceId to the values
             values.push(serviceId);
-    
-            // Update the service in the `services` table
             const query = `UPDATE services SET ${setClause.join(', ')} WHERE id = ?`;
             await connection.query(query, values);
     
-            // If icons were provided in the update, handle that in the service_icons table
-            if (updateFields.icons) {
-                // Delete existing icons for this service (optional: you can modify this logic if necessary)
-                await connection.query('DELETE FROM service_icons WHERE service_id = ?', [serviceId]);
-    
-                // Insert updated icons into the service_icons table
-                const iconPromises = updateFields.icons.map(icon =>
-                    connection.query(
-                        'INSERT INTO service_icons (service_id, icon_name, en_title, ar_title) VALUES (?, ?, ?, ?)',
-                        [serviceId, icon.icon_name, icon.en_title, icon.ar_title]
-                    )
-                );
-    
-                await Promise.all(iconPromises);
-            }
-    
-            // Commit the transaction
-            await connection.commit();
-    
-            return {
-                success: true,
-                message: 'Service updated successfully'
-            };
+            return { success: true, message: 'Service updated successfully' };
         } catch (error) {
-            // Rollback if an error occurs
-            await connection.rollback();
-            throw error;
-        } finally {
-            connection.release();
+            throw new Error(`update service error: ${error.message}`);
         }
-        },
+    },
+    
     
         
         // Function to delete a service and its associated icons
