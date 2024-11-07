@@ -90,53 +90,99 @@ const Service = {
         connection.release();
     }
     },
-    update: async (id, updateData) => {
+    update: async (serviceId, updateFields) => {
+        const connection = await db.getConnection();
+
         try {
-            // Initialize fields array to hold the set part of the SQL
-            const fields = [];
+            // Begin transaction to ensure atomicity
+            await connection.beginTransaction();
+    
+            // Build the SET clause and the values for the UPDATE query dynamically
+            const setClause = [];
             const values = [];
-
-            // Dynamically add fields to the query only if they are present in the updateData
-            Object.keys(updateData).forEach((key) => {
-                if (updateData[key]) {
-                    fields.push(`${key} = ?`);
-                    values.push(updateData[key]);
+    
+            // Dynamically add fields to update in the services table
+            for (const key in updateFields) {
+                if (updateFields[key] !== undefined && key !== 'icons') {
+                    setClause.push(`${key} = ?`);
+                    values.push(updateFields[key]);
                 }
-            });
-
-            // Check if any fields are provided
-            if (fields.length === 0) {
-                throw new Error('No fields to update');
             }
-
-            // Construct SQL query dynamically
-            let sql = `UPDATE open_positions SET ${fields.join(', ')} WHERE id = ?`;
-            values.push(id); // Append the ID at the end to update the correct position
-
- 
-
-            // Execute the query
-            const [result] = await db.query(sql, values);
-
-            return result;
-
+    
+            if (setClause.length === 0) {
+                throw new Error('No valid fields to update');
+            }
+    
+            // Add the serviceId to the values
+            values.push(serviceId);
+    
+            // Update the service in the `services` table
+            const query = `UPDATE services SET ${setClause.join(', ')} WHERE id = ?`;
+            await connection.query(query, values);
+    
+            // If icons were provided in the update, handle that in the service_icons table
+            if (updateFields.icons) {
+                // Delete existing icons for this service (optional: you can modify this logic if necessary)
+                await connection.query('DELETE FROM service_icons WHERE service_id = ?', [serviceId]);
+    
+                // Insert updated icons into the service_icons table
+                const iconPromises = updateFields.icons.map(icon =>
+                    connection.query(
+                        'INSERT INTO service_icons (service_id, icon_name, en_title, ar_title) VALUES (?, ?, ?, ?)',
+                        [serviceId, icon.iconName, icon.en_title, icon.ar_title]
+                    )
+                );
+    
+                await Promise.all(iconPromises);
+            }
+    
+            // Commit the transaction
+            await connection.commit();
+    
+            return {
+                success: true,
+                message: 'Service updated successfully'
+            };
         } catch (error) {
-            throw new Error(`Database error: ${error.message}`);
+            // Rollback if an error occurs
+            await connection.rollback();
+            throw error;
+        } finally {
+            connection.release();
         }
-    },
-    delete: async (id) => {
-        try {
-            // SQL query to delete the open position by ID
-            const sql = 'DELETE FROM open_positions WHERE id = ?';
-
-            // Execute the query with the ID
-            const [result] = await db.query(sql, [id]);
-
-            return result;
-
-        } catch (error) {
-            throw new Error(`Database error: ${error.message}`);
+        },
+    
+        
+        // Function to delete a service and its associated icons
+         delete:async(serviceId) =>  {
+            const connection = await db.getConnection();
+        
+            try {
+                // Begin transaction to ensure atomicity
+                await connection.beginTransaction();
+        
+                // Delete icons associated with the service
+                await connection.query('DELETE FROM service_icons WHERE service_id = ?', [serviceId]);
+        
+                // Delete the service itself
+                await connection.query('DELETE FROM services WHERE id = ?', [serviceId]);
+        
+                // Commit the transaction
+                await connection.commit();
+        
+                return {
+                    success: true,
+                    message: 'Service and associated icons deleted successfully'
+                };
+            } catch (error) {
+                // Rollback if an error occurs
+                await connection.rollback();
+                throw error;
+            } finally {
+                connection.release();
+            }
         }
-    }
+        
+        
 }
 module.exports = Service
