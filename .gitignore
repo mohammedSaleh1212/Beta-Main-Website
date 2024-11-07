@@ -2,6 +2,7 @@ node_modules/
 
 # Ignore environment variables file
 .env
-
+.history
+.gitignore
 # Ignore node_modules folder
 eslint.config.mjs

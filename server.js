@@ -20,7 +20,23 @@ if(!process.env.JWT_SECRET) {
     }
 
 app.use(express.json());
-app.use(cors());
+// app.use(cors());
+const allowedOrigins = ['http://localhost:5173', 'http://localhost:3000', 'https://panel.betacortex.net.com'];
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Check if the origin is in the allowedOrigins list or if it’s undefined (like for some tools or servers)
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true, // Allow credentials (cookies) to be sent
+};
+
+app.use(cors(corsOptions));
+
 app.use(express.urlencoded({ extended: true }));
 
 // إعداد multer للتعامل مع الملفات
@@ -146,6 +162,6 @@ app.use('/api/services',serviceRoutes)
 
 
 
-app.listen(3000, () => {
-    console.log('Server running on port 3000');
+app.listen(5000, () => {
+    console.log('Server running on port 5000');
 });
