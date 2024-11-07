@@ -75,7 +75,6 @@ exports.login = async (req, res) => {
 
     const payload = { id: user.id, email: user.email, role: user.role };
     const token = authService.generateToken(payload);
-    console.log(token)
 
     res.cookie('jwt', token, {
       httpOnly: true,
