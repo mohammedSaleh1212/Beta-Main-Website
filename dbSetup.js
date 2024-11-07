@@ -23,21 +23,7 @@ CREATE TABLE IF NOT EXISTS users (
   role ENUM('admin', 'user') DEFAULT 'user'
 );
 
-CREATE TABLE IF NOT EXISTS services (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    title VARCHAR(255) NOT NULL,
-    description TEXT,
-    button_text VARCHAR(100),     -- Text for the button
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
-CREATE TABLE IF NOT EXISTS service_features (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    service_id INT,                     -- Foreign key to services table
-    feature_name VARCHAR(100),          -- Name of the feature (e.g., 'Design', 'Speed', 'Security')
-    feature_icon VARCHAR(255),          -- Icon for the feature (optional)
-    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
-);
+
 CREATE TABLE IF NOT EXISTS social_media_links (
     id INT AUTO_INCREMENT PRIMARY KEY,     -- Unique identifier for each social media link
     ar_title VARCHAR(255) NOT NULL,         -- Title in Arabic (e.g., 'فيسبوك')
@@ -76,9 +62,21 @@ CREATE TABLE IF NOT EXISTS privacy_policy (
     en_content TEXT NOT NULL,
     ar_content TEXT NOT NULL
 );
-
-
-
+CREATE TABLE IF NOT EXISTS services (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    en_title VARCHAR(255) NOT NULL,
+    ar_title VARCHAR(255) NOT NULL,
+    en_description TEXT,
+    ar_description TEXT
+);
+CREATE TABLE IF NOT EXISTS service_icons (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    service_id INT NOT NULL,
+    icon_name VARCHAR(100) NOT NULL,        -- Store icon name as a string
+    en_title VARCHAR(255) NOT NULL,
+    ar_title VARCHAR(255) NOT NULL,
+    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
+);
 
 
 
