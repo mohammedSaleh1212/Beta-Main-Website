@@ -1,7 +1,6 @@
 const openPositionsModel = require('../models/positionsModel');
 
 exports.createOpenPosition = async (req, res) => {
-    console.log('here')
     try {
         // Directly pass the request body to the model without destructuring
         const positionData = req.body;

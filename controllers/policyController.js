@@ -2,8 +2,8 @@ const policyModel = require('../models/policyModel')
 exports.getPolicies = async (req, res) => {
     try {
         const policy = await policyModel.getAll();
-        if (policy.length === 0) {
-            return res.status(404).json({ message: 'No privacy and policy  found' });
+        if (!policy) {
+            return res.status(404).json({ message: 'No privacy policies found' });
         }
         res.json({
             message: 'Terms of use retrieved successfully',

@@ -51,14 +51,14 @@ exports.addUser = async (req, res) => {
 
 exports.login = async (req, res) => {
   const credentials = req.body
-  const { phone, password } = credentials;
+  const { email, password } = credentials;
   const { error } = validateLoginCredentials(credentials)
   if (error) {
     return res.status(400).send(error.details[0].message)
   }
     try {
     
-    const users = await UserModel.getUserByPhone(phone);
+    const users = await UserModel.getUserByEmail(email);
 
     if (users.length === 0) {
       return res.status(401).json({ message: 'invalid credentials' });
@@ -73,8 +73,9 @@ exports.login = async (req, res) => {
 
 
 
-    const payload = { id: user.id, phone: user.phone, role: user.role };
+    const payload = { id: user.id, email: user.email, role: user.role };
     const token = authService.generateToken(payload);
+    console.log(token)
 
     res.cookie('jwt', token, {
       httpOnly: true,
@@ -87,7 +88,7 @@ exports.login = async (req, res) => {
       id: user.id,
       first_name: user.f_name,
       last_name: user.l_name,
-      phone: phone
+      email:email
     });
   } catch (error) {
     console.error("Error during login:", error.message);
@@ -130,10 +131,10 @@ function validateLoginCredentials(userCredentials) {
   const schema = Joi.object({
 
 
-    phone: Joi.string()
-      .length(10)  // Assuming you want a fixed length for phone numbers
-      .pattern(/^[0-9]+$/) // Only numbers
-      .required(),
+    email: Joi.string()
+      .email()
+      .max(100)
+      .optional(),
 
     password: Joi.string()
       .min(6) // Minimum password length
