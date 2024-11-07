@@ -1,4 +1,5 @@
 const termsOfUseModel = require('../models/termOfUseModel')
+const Joi = require('joi')
 exports.getTermsOfUse = async (req, res) => {
     try {
         const terms = await termsOfUseModel.getAll();
@@ -14,9 +15,12 @@ exports.getTermsOfUse = async (req, res) => {
     }
 };
  exports.updateTerms = async (req, res) => {
-    const { en_content, ar_content } = req.body;
+    const updateData = req.body
+    const { en_content, ar_content } = updateData;
  
     const termsId = 1; // Assuming you're updating a single record
+    const { error } = validateUpdateTerm(updateData)
+    if(error) return res.status(400).send(error.details[0].message)
 
     try {
                // Dynamically build the update fields based on provided data
@@ -47,3 +51,14 @@ exports.getTermsOfUse = async (req, res) => {
         });
     }
 };
+function validateUpdateTerm(updateData) {
+
+    const updateTermsOfUseSchema = Joi.object({
+        en_content: Joi.string().optional(),
+        ar_content: Joi.string().optional()
+    }).or('en_content', 'ar_content')
+      .messages({
+          'object.missing': 'At least one field must be provided for update.'
+      });
+      return updateTermsOfUseSchema.validate(updateData)
+}

@@ -1,4 +1,5 @@
 const socialMediaModel = require('../models/socialLinksModel')
+const Joi = require('joi')
 
 exports.getSocialMediaLinks = async (req, res) => {
     try {
@@ -17,12 +18,11 @@ exports.getSocialMediaLinks = async (req, res) => {
 exports.updateSocialMediaLink = async (req, res) => {
     try {
         const { id } = req.params; // Get the ID from the request parameters
-        const { ar_title, en_title, icon_name, href } = req.body; // Get the new data from the request body
+        const updateData = req.body
+        const { ar_title, en_title, icon_name, href } = updateData; // Get the new data from the request body
+        const { error } = validatUpdateSocialLink(updateData)
+        if (error) return res.status(400).send(error.details[0].message)
 
-        // Check if at least one field is provided for update
-        if (!ar_title && !en_title && !icon_name && !href) {
-            return res.status(400).json({ message: 'At least one field (ar_title, en_title, icon_name, or href) is required for update' });
-        }
 
         // Call the model function to update the social media link
         const result = await socialMediaModel.update(id, ar_title, en_title, icon_name, href);
@@ -45,6 +45,18 @@ exports.updateSocialMediaLink = async (req, res) => {
         res.status(500).send('Internal server error');
     }
 };
+function validatUpdateSocialLink(updateData) {
+    const updateSocialMediaLinkSchema = Joi.object({
+        ar_title: Joi.string().max(255).optional(),
+        en_title: Joi.string().max(255).optional(),
+        icon_name: Joi.string().max(100).optional(),
+        href: Joi.string().uri().max(255).optional()
+    }).or('ar_title', 'en_title', 'icon_name', 'href')
+        .messages({
+            'object.missing': 'At least one field must be provided for update.'
+        });
+    return updateSocialMediaLinkSchema.validate(updateData)
+}
 
 
 
