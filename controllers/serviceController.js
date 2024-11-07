@@ -33,6 +33,22 @@ exports.createService = async(req,res) => {
         });
     }
 }
+exports.getServices = async(req,res) => {
+    try {
+        const services = await serviceModel.getAll();
+
+        return res.status(200).json({
+            success: true,
+            data: services
+        });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: 'An error occurred while fetching services',
+            error: err.message
+        });
+    }
+}
 
 function validateService(service){
 

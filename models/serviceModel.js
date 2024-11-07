@@ -43,18 +43,52 @@ const Service = {
     }
     },
     getAll: async () => {
-        try {
-            // SQL query to fetch all open positions
-            const sql = 'SELECT * FROM open_positions';
-            
-            // Execute the query and get the results
-            const [results] = await db.query(sql);
-            
-            return results;
-        } catch (error) {
-            console.error(error);
-            throw new Error(`Database error: ${error.message}`);
-        }
+        const connection = await db.getConnection();
+
+    try {
+        // Query to get services and associated icons
+        const [services] = await connection.query(`
+            SELECT s.id, s.en_title, s.ar_title, s.en_description, s.ar_description, i.icon_name, i.en_title AS icon_en_title, i.ar_title AS icon_ar_title
+            FROM services s
+            LEFT JOIN service_icons i ON s.id = i.service_id
+        `);
+
+        // Group the services by ID to associate each service with its icons
+        const groupedServices = services.reduce((acc, service) => {
+            const { id, en_title, ar_title, en_description, ar_description, icon_name, icon_en_title, icon_ar_title } = service;
+
+            // If the service doesn't exist in the accumulator, create it
+            if (!acc[id]) {
+                acc[id] = {
+                    id,
+                    en_title,
+                    ar_title,
+                    en_description,
+                    ar_description,
+                    icons: []
+                };
+            }
+
+            // Add the icon to the icons array for the current service
+            if (icon_name) {
+                acc[id].icons.push({
+                    iconName: icon_name,
+                    en_title: icon_en_title,
+                    ar_title: icon_ar_title
+                });
+            }
+
+            return acc;
+        }, {});
+
+        // Convert the accumulator object to an array of services
+        return Object.values(groupedServices);
+
+    } catch (error) {
+        throw new Error('failed' + error.message);
+    } finally {
+        connection.release();
+    }
     },
     update: async (id, updateData) => {
         try {

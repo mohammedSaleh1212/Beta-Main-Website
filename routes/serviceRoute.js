@@ -5,7 +5,7 @@ const serviceController = require('../controllers/serviceController');
 const router = express.Router();
 
 router.post('/add',serviceController.createService)
-// router.get('/getAll',positionController.getAllOpenPositions)
+router.get('/getAll',serviceController.getServices)
 // router.put('/update/:id',positionController.updateOpenPosition)
 // router.delete('/delete/:id',positionController.deletePosition)
 
