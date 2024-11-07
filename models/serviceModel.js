@@ -14,7 +14,7 @@ const Service = {
                 const iconPromises = service.icons.map(icon =>
                     connection.query(
                         'INSERT INTO service_icons (service_id, icon_name, en_title, ar_title) VALUES (?, ?, ?, ?)',
-                        [serviceId, icon.iconName, icon.en_title, icon.ar_title]
+                        [serviceId, icon.icon_name, icon.en_title, icon.ar_title]
                     )
                 );
         
@@ -72,7 +72,7 @@ const Service = {
             // Add the icon to the icons array for the current service
             if (icon_name) {
                 acc[id].icons.push({
-                    iconName: icon_name,
+                    icon_name: icon_name,
                     en_title: icon_en_title,
                     ar_title: icon_ar_title
                 });
@@ -129,7 +129,7 @@ const Service = {
                 const iconPromises = updateFields.icons.map(icon =>
                     connection.query(
                         'INSERT INTO service_icons (service_id, icon_name, en_title, ar_title) VALUES (?, ?, ?, ?)',
-                        [serviceId, icon.iconName, icon.en_title, icon.ar_title]
+                        [serviceId, icon.icon_name, icon.en_title, icon.ar_title]
                     )
                 );
     

@@ -102,7 +102,7 @@ function validateService(service){
         en_description: Joi.string().optional(),
         ar_description: Joi.string().optional(),
         icons: Joi.array().items(Joi.object({
-            iconName: Joi.string().required(),
+            icon_name: Joi.string().required(),
             en_title: Joi.string().max(255).required(),
             ar_title: Joi.string().max(255).required()
         })).required()
@@ -118,7 +118,7 @@ const serviceUpdateSchema = Joi.object({
     en_description: Joi.string().optional(),
     ar_description: Joi.string().optional(),
     icons: Joi.array().items(Joi.object({
-        iconName: Joi.string().required(),
+        icon_name: Joi.string().required(),
         en_title: Joi.string().max(255).required(),
         ar_title: Joi.string().max(255).required()
     })).optional()
