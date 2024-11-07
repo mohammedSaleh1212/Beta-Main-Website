@@ -1,4 +1,5 @@
 const policyModel = require('../models/policyModel')
+const Joi = require('joi')
 exports.getPolicies = async (req, res) => {
     try {
         const policy = await policyModel.getAll();
@@ -14,6 +15,9 @@ exports.getPolicies = async (req, res) => {
     }
 };
  exports.updatePolicy = async (req, res) => {
+    const updateData = req.body
+    const { error } = validateUpdatePolicy(updateData)
+    if(error) return res.status(400).send(error.details[0].message)
     const { en_content, ar_content } = req.body;
  
     const termsId = 1; // Assuming you're updating a single record
@@ -47,3 +51,15 @@ exports.getPolicies = async (req, res) => {
         });
     }
 };
+
+function validateUpdatePolicy(updateData) {
+
+    const updatePolicySchema = Joi.object({
+        en_content: Joi.string().optional(),
+        ar_content: Joi.string().optional()
+    }).or('en_content', 'ar_content')
+      .messages({
+          'object.missing': 'At least one field must be provided for update.'
+      });
+      return updatePolicySchema.validate(updateData)
+}
