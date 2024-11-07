@@ -1,3 +1,4 @@
+const db =require('../config/db')
 const ServiceIcon = {
 
      deleteIcons:async(connection, serviceId, iconIds) => {
@@ -43,11 +44,12 @@ const ServiceIcon = {
     // }
     updateIcons: async (connection, serviceId, iconUpdates) => {
         try {
-            const updatePromises = iconUpdates.map(icon => {
+            // Create an array of promises to handle multiple icon updates
+            const updatePromises = iconUpdates.map(async (icon) => {
                 const updateFields = [];
                 const values = [];
     
-                // Check if the user has provided 'ar_title', 'en_title', or 'iconName'
+                // Check if the user has provided 'ar_title', 'en_title', or 'icon_name'
                 if (icon.ar_title) {
                     updateFields.push('ar_title = ?');
                     values.push(icon.ar_title);
@@ -61,28 +63,42 @@ const ServiceIcon = {
                     values.push(icon.icon_name);
                 }
     
-                // Always need the icon id and service id to update the record
+                // If no fields are provided to update, throw an error
                 if (updateFields.length === 0) {
                     throw new Error('No fields to update');
                 }
     
                 // Add the serviceId and iconId to the end of the values array for the WHERE clause
-                values.push(serviceId, icon.id);
+                values.push(parseInt(serviceId), parseInt(icon.id));
     
                 // Construct the query dynamically
                 const query = `UPDATE service_icons SET ${updateFields.join(', ')} WHERE id = ? AND service_id = ?`;
-                console.log(query)
+                console.log('Executing query:', query);
+                console.log('With values:', values);
+      
     
-                return connection.query(query, values);
+                // Execute the query and return the result
+                const [result] = await connection.execute('UPDATE service_icons SET ar_title = ?, en_title = ?, icon_name = ? WHERE id = ? AND service_id = ?',['عربييييية','english','icon name', 11,7]); // Use `execute` instead of `query` if using mysql2 or similar
+                console.log(result)
+    
+                // Check if any rows were affected
+                if (result.affectedRows === 0) {
+                    console.log('No rows were updated for icon id:', icon.id);
+                } else {
+                    console.log('Successfully updated icon id:', icon.id);
+                }
             });
     
+            // Wait for all updates to complete
             await Promise.all(updatePromises);
     
             return { success: true, message: 'Icons updated successfully' };
         } catch (error) {
+            console.error('Error during icon update:', error);
             throw new Error('Database error: ' + error.message);
         }
     }
+    
     
 }
 module.exports = ServiceIcon
