@@ -1,15 +1,25 @@
-const db =require('../config/db')
 const ServiceIcon = {
 
-     deleteIcons:async(connection, serviceId, iconIds) => {
+  
+    deleteIcons: async (connection, serviceId, iconIds) => {
         try {
+            // Ensure iconIds is an array and has at least one ID
+            if (!Array.isArray(iconIds) || iconIds.length === 0) {
+                return { success: false, message: 'No icon IDs provided' };
+            }
+    
+            // Prepare the SQL query
             const query = 'DELETE FROM service_icons WHERE id IN (?) AND service_id = ?';
+    
+            // Execute the query with the array of icon IDs and the service ID
             await connection.query(query, [iconIds, serviceId]);
+    
             return { success: true, message: 'Icons deleted successfully' };
         } catch (error) {
-            throw new Error('database error' + error.message);
+            throw new Error('Database error: ' + error.message);
         }
     },
+    
     
     // Function to add new icons
      addIcons:async(connection, serviceId, newIcons) =>{
@@ -69,7 +79,7 @@ const ServiceIcon = {
                 }
     
                 // Add the serviceId and iconId to the end of the values array for the WHERE clause
-                values.push(parseInt(serviceId), parseInt(icon.id));
+                values.push( parseInt(icon.id),parseInt(serviceId));
     
                 // Construct the query dynamically
                 const query = `UPDATE service_icons SET ${updateFields.join(', ')} WHERE id = ? AND service_id = ?`;
@@ -78,7 +88,8 @@ const ServiceIcon = {
       
     
                 // Execute the query and return the result
-                const [result] = await connection.execute('UPDATE service_icons SET ar_title = ?, en_title = ?, icon_name = ? WHERE id = ? AND service_id = ?',['عربييييية','english','icon name', 11,7]); // Use `execute` instead of `query` if using mysql2 or similar
+                // const [result] = await connection.execute(query,values) // Use `execute` instead of `query` if using mysql2 or similar
+                const [result] = await connection.execute(query,values) // Use `execute` instead of `query` if using mysql2 or similar
                 console.log(result)
     
                 // Check if any rows were affected

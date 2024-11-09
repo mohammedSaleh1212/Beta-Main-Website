@@ -84,12 +84,12 @@ exports.updateService = async (req, res) => {
         }
 
         // Delete icons if any icon IDs are provided
-        // if (updateData.delete_icon_ids && updateData.delete_icon_ids.length > 0) {
-        //     await iconModel.deleteIcons(connection, serviceId, updateData.delete_icon_ids);
-        // }
-        // if (updateData.newIcons && updateData.newIcons.length > 0) {
-        //     await iconModel.addIcons(connection, serviceId, updateData.newIcons);
-        // }
+        if (updateData.delete_icon_ids && updateData.delete_icon_ids.length > 0) {
+            await iconModel.deleteIcons(connection, serviceId, updateData.delete_icon_ids);
+        }
+        if (updateData.new_icons && updateData.new_icons.length > 0) {
+            await iconModel.addIcons(connection, serviceId, updateData.new_icons);
+        }
 
         // Update icons if any icon updates are provided
         console.log(updateData.icons_to_update)
