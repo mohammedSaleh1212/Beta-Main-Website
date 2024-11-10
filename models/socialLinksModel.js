@@ -12,42 +12,49 @@ const Social = {
     },
 
     // Update a social media link by ID
-    update: async (id, ar_title, en_title, icon_name, href) => {
-        try {
-            // Construct the SQL query dynamically based on provided fields
-            let sql = 'UPDATE social_media_links SET ';
-            const fields = [];
-            const values = [];
+    // Update a social media link by ID
+update : async (id, ar_title, en_title, icon_name, href) => {
+    // Construct the SQL query dynamically based on provided fields
+    let sql = 'UPDATE social_media_links SET ';
+    const fields = [];
+    const values = [];
 
-            // Only include fields that were passed in the request body
-            if (ar_title) {
-                fields.push('ar_title = ?');
-                values.push(ar_title);
-            }
-            if (en_title) {
-                fields.push('en_title = ?');
-                values.push(en_title);
-            }
-            if (icon_name) {
-                fields.push('icon_name = ?');
-                values.push(icon_name);
-            }
-            if (href) {
-                fields.push('href = ?');
-                values.push(href);
-            }
+    // Only include fields that were passed in the request body
+    if (ar_title) {
+        fields.push('ar_title = ?');
+        values.push(ar_title);
+    }
+    if (en_title) {
+        fields.push('en_title = ?');
+        values.push(en_title);
+    }
+    if (icon_name) {
+        fields.push('icon_name = ?');
+        values.push(icon_name);
+    }
+    if (href) {
+        fields.push('href = ?');
+        values.push(href);
+    }
 
-            // Add the ID condition for the WHERE clause
-            sql += fields.join(', ') + ' WHERE id = ?';
-            values.push(id);
+    // If no fields were provided, throw an error
+    if (fields.length === 0) {
+        throw new Error('No fields provided for update');
+    }
 
-            // Execute the query and return the result
-            const [result] = await db.query(sql, values);
-            return result;
-        } catch (error) {
-            throw new Error(`Database error: ${error.message}`);
-        }
-    },
+    // Add the ID condition for the WHERE clause
+    sql += fields.join(', ') + ' WHERE id = ?';
+    values.push(id);
+
+    // Execute the query and check if any rows were affected
+    const [result] = await db.query(sql, values);
+    if (result.affectedRows === 0) {
+        throw new Error('Social media link not found');
+    }
+
+    return result;
+},
+
 
     // Create a new social media link
     create: async (socialLink) => {

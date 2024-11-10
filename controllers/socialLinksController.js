@@ -39,34 +39,37 @@ exports.getSocialMediaLinks = async (req, res) => {
 
 exports.updateSocialMediaLink = async (req, res) => {
     try {
-        const { id } = req.params; // Get the ID from the request parameters
-        const updateData = req.body
-        const { ar_title, en_title, icon_name, href } = updateData; // Get the new data from the request body
-        const { error } = validatUpdateSocialLink(updateData)
-        if (error) return res.status(400).send(error.details[0].message)
+        const { id } = req.params;
+        const updateData = req.body;
+        const { ar_title, en_title, icon_name, href } = updateData;
 
+        // Validate the input data
+        const { error } = validatUpdateSocialLink(updateData);
+        if (error) return res.status(400).send(error.details[0].message);
 
         // Call the model function to update the social media link
-        const result = await socialMediaModel.update(id, ar_title, en_title, icon_name, href);
-
-        if (result.affectedRows === 0) {
-            return res.status(404).json({ message: 'Social media link not found' });
-        }
+        await socialMediaModel.update(id, ar_title, en_title, icon_name, href);
 
         // Send success response
         res.json({
             message: 'Social media link updated successfully',
             data: { id, ar_title, en_title, icon_name, href }
         });
-
     } catch (error) {
+        if (error.message === 'No fields provided for update') {
+            return res.status(400).json({ message: error.message });
+        }
+        if (error.message === 'Social media link not found') {
+            return res.status(404).json({ message: error.message });
+        }
         if (error.code === 'ER_DUP_ENTRY') {
             return res.status(409).json({ message: 'This platform name already exists' });
         }
-        console.error(error.message);  // Log error for debugging
+        console.error(error.message);
         res.status(500).send('Internal server error');
     }
 };
+
 exports.deleteSocialMediaLink = async (req, res) => {
     const { id } = req.params;
     if (!id) {
