@@ -10,7 +10,6 @@ const verifyUser = (req, res, next) => {
         // Get the token from the x-auth-token cookie
         const token = req.cookies['jwt']; // Token is now in cookies
 
-        // If no token is provided, return an error
         if (!token) {
             return res.status(401).json({
                 success: false,

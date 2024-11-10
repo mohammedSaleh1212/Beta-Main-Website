@@ -16,13 +16,13 @@ const policyRouter = require('./routes/policyRoutes')
 const serviceRoutes = require('./routes/serviceRoute')
 
 
-
-const app = express();
-app.use(cookieParser())
 if(!process.env.JWT_SECRET) {
     console.log('FATAL ERROR : jwt private key is not defined')
     process.exit(1)
     }
+
+const app = express();
+app.use(cookieParser())
     
 app.use(express.json());
 // app.use(cors());
@@ -158,8 +158,9 @@ app.post('/api/contact-us',upload.none(), (req, res) => {
         res.json({ message: 'Contact email sent successfully!' });
     });
 });
-app.use('/api/users',userRoutes)
 
+
+app.use('/api/users',userRoutes)
 app.use('/api/social',socialLinksRoutes)
 app.use('/api/position',openPositionsRoute)
 app.use('/api/terms',termOfUseRouter)
