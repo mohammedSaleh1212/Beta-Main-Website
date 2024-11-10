@@ -37,21 +37,7 @@ const ServiceIcon = {
         }
     },
     
-    // // Function to update existing icons
-    //   updateIcons:async(connection, serviceId, iconUpdates)=> {
-    //     try {
-    //         const updatePromises = iconUpdates.map(icon =>
-    //             connection.query(
-    //                 'UPDATE service_icons SET ar_title = ? WHERE id = ? AND service_id = ?',
-    //                 [icon.ar_title, icon.id, serviceId]
-    //             )
-    //         );
-    //         await Promise.all(updatePromises);
-    //         return { success: true, message: 'Icons updated successfully' };
-    //     } catch (error) {
-    //         throw new Error('database error' + error.message);
-    //     }
-    // }
+
     updateIcons: async (connection, serviceId, iconUpdates) => {
         try {
             // Create an array of promises to handle multiple icon updates
