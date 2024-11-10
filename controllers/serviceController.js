@@ -4,38 +4,38 @@ const iconModel = require('../models/serviceIconModel')
 const serviceModel = require('../models/serviceModel')
 
 
-exports.createService = async(req,res) => {
+exports.createService = async (req, res) => {
     const service = req.body
-    const { error } = validateService(service) 
-    if(error) return res.status(400).send(error.details[0].message)
+    const { error } = validateService(service)
+    if (error) return res.status(400).send(error.details[0].message)
     try {
 
-           // Call the model function to add the service and icons
-           const result = await serviceModel.create(service);
+        // Call the model function to add the service and icons
+        const result = await serviceModel.create(service);
 
-           if (result.success) {
-               return res.status(201).json({
-                   success: true,
-                   message: result.message,
-                   serviceId: result.serviceId
-               });
-           } else {
-               return res.status(500).json({
-                   success: false,
-                   message: result.message,
-                   error: result.error
-               });
-           }
+        if (result.success) {
+            return res.status(201).json({
+                success: true,
+                message: result.message,
+                serviceId: result.serviceId
+            });
+        } else {
+            return res.status(500).json({
+                success: false,
+                message: result.message,
+                error: result.error
+            });
+        }
     }
-    catch(err) {
+    catch (error) {
+        console.log(error.message)
         return res.status(500).json({
             success: false,
             message: 'An error occurred while creating the service',
-            error: err.message
         });
     }
 }
-exports.getServices = async(req,res) => {
+exports.getServices = async (req, res) => {
     try {
         const services = await serviceModel.getAll();
 
@@ -43,18 +43,17 @@ exports.getServices = async(req,res) => {
             success: true,
             data: services
         });
-    } catch (err) {
+    } catch (error) {
+        console.log(error.message)
         return res.status(500).json({
             success: false,
-            message: 'An error occurred while fetching services',
-            error: err.message
+            message: 'An error occurred while fetching services'
         });
     }
 }
 exports.updateService = async (req, res) => {
     const serviceId = req.params.id;  // Assuming the service ID is in the URL
     const updateData = req.body
-    console.log(updateData)
     const serviceFields = {
         en_title: updateData.en_title,
         ar_title: updateData.ar_title,
@@ -70,7 +69,7 @@ exports.updateService = async (req, res) => {
         connection = await db.getConnection()
         await connection.beginTransaction()
 
-   
+
         const serviceUpdateData = {};
         for (let key in serviceFields) {
             if (serviceFields[key]) {
@@ -92,7 +91,6 @@ exports.updateService = async (req, res) => {
         }
 
         // Update icons if any icon updates are provided
-        console.log(updateData.icons_to_update)
         if (updateData.icons_to_update && updateData.icons_to_update.length > 0) {
             await iconModel.updateIcons(connection, serviceId, updateData.icons_to_update);
         }
@@ -101,20 +99,20 @@ exports.updateService = async (req, res) => {
             success: true,
             message: 'service updated successfully'
         });
-    } catch (err) {
+    } catch (error) {
         // Rollback transaction if any error occurs
         await connection.rollback();
+        console.log(error.message)
         return res.status(500).json({
             success: false,
-            message: 'An error occurred while updating the service',
-            error: err.message
+            message: 'An error occurred while updating the service'
         });
     }
     finally {
         connection.release();
     }
 }
- exports.deleteService = async(req, res) =>{
+exports.deleteService = async (req, res) => {
     const serviceId = req.params.id;  // Assuming the service ID is in the URL
 
     try {
@@ -125,16 +123,17 @@ exports.updateService = async (req, res) => {
             success: true,
             message: result.message
         });
-    } catch (err) {
+    } catch (error) {
+        console.log(error.message)
+
         return res.status(500).json({
             success: false,
-            message: 'An error occurred while deleting the service',
-            error: err.message
+            message: 'An error occurred while deleting the service'
         });
     }
 }
 
-function validateService(service){
+function validateService(service) {
 
     const serviceSchema = Joi.object({
         en_title: Joi.string().max(255).required(),

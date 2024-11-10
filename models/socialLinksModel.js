@@ -50,18 +50,30 @@ const Social = {
     },
 
     // Create a new social media link
-    create: async (ar_title, en_title, icon_name, href) => {
-        try {
-            const sql = `
-                INSERT INTO social_media_links (ar_title, en_title, icon_name, href)
-                VALUES (?, ?, ?, ?)
-            `;
-            const [result] = await db.query(sql, [ar_title, en_title, icon_name, href]);
-            return result;  // Returns the result with insertId
-        } catch (error) {
-            throw new Error(`Database error: ${error.message}`);
+    create: async (socialLink) => {
+        const { ar_title, en_title, icon_name, href } = socialLink;
+        const sql = `
+            INSERT INTO social_media_links (ar_title, en_title, icon_name, href)
+            VALUES (?, ?, ?, ?)
+        `;
+        const [result] = await db.execute(sql, [ar_title, en_title, icon_name, href]);
+        return {
+            success: true,
+            socialLinkId: result.insertId
+        };
+    },
+    deleteSocialMediaLink: async (id) => {
+        const sql = `
+        DELETE FROM social_media_links WHERE id = ?
+    `;
+        const [result] = await db.execute(sql, [id]);
+        if (result.affectedRows === 0) {
+            throw new Error('Social media link not found');
         }
+        return {
+            success: true
+        };
     }
-};
+}
 
 module.exports = Social;
