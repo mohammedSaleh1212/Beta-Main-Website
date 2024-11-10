@@ -5,6 +5,8 @@ const multer = require('multer');
 const nodemailer = require('nodemailer');
 const fs = require('fs');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
+
 
 const userRoutes = require('./routes/userRoutes')
 const socialLinksRoutes = require('./routes/socialLinksRoutes')
@@ -13,12 +15,15 @@ const termOfUseRouter = require('./routes/termOfUseRoutes')
 const policyRouter = require('./routes/policyRoutes')
 const serviceRoutes = require('./routes/serviceRoute')
 
+
+
 const app = express();
+app.use(cookieParser())
 if(!process.env.JWT_SECRET) {
     console.log('FATAL ERROR : jwt private key is not defined')
     process.exit(1)
     }
-
+    
 app.use(express.json());
 // app.use(cors());
 const allowedOrigins = ['http://localhost:5173', 'http://localhost:3000', 'https://panel.betacortex.net.com'];
@@ -154,6 +159,7 @@ app.post('/api/contact-us',upload.none(), (req, res) => {
     });
 });
 app.use('/api/users',userRoutes)
+
 app.use('/api/social',socialLinksRoutes)
 app.use('/api/position',openPositionsRoute)
 app.use('/api/terms',termOfUseRouter)

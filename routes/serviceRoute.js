@@ -1,6 +1,8 @@
 // routes/userRoutes.js
 const express = require('express');
 const serviceController = require('../controllers/serviceController');
+// const verifyUser = require('../middleware/auth')
+// const verifyAdmin = require('../middleware/admin')
 
 const router = express.Router();
 

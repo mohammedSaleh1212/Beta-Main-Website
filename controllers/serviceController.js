@@ -37,6 +37,7 @@ exports.createService = async (req, res) => {
 }
 exports.getServices = async (req, res) => {
     try {
+ 
         const services = await serviceModel.getAll();
 
         return res.status(200).json({
