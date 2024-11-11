@@ -7,6 +7,7 @@ const fs = require('fs');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const helmetConfig = require('./config/helmet')
+const rateLimit = require('express-rate-limit')
 
 
 const userRoutes = require('./routes/userRoutes')
@@ -25,7 +26,20 @@ const isProduction = process.env.NODE_ENV === 'production'; // Check if running 
 
 const app = express();
 app.use(cookieParser())
+
+//security middleware
 app.use(helmetConfig(isProduction))
+app.disable('x-powered-by');
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  message: 'Too many login attempts from this IP, please try again after 15 minutes'
+});
+
+app.use(limiter);
+
+
     
 app.use(express.json());
 // app.use(cors());

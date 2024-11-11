@@ -74,16 +74,13 @@ const ServiceIcon = {
       
     
                 // Execute the query and return the result
-                // const [result] = await connection.execute(query,values) // Use `execute` instead of `query` if using mysql2 or similar
                 const [result] = await connection.execute(query,values) // Use `execute` instead of `query` if using mysql2 or similar
                 console.log(result)
     
                 // Check if any rows were affected
                 if (result.affectedRows === 0) {
-                    console.log('No rows were updated for icon id:', icon.id);
-                } else {
-                    console.log('Successfully updated icon id:', icon.id);
-                }
+                    console.log('No rows were updated for icon id:', icon.icon_id);
+                } 
             });
     
             // Wait for all updates to complete
