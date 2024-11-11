@@ -5,49 +5,7 @@ const authService = require('../services/authService')
 
 
 
-exports.addUser = async (req, res) => {
-  const user = req.body;
-  const { error } = validateRegisterUser(user)
-  const { f_name, l_name, phone, password, email,username } = user
-  if (error) return res.status(400).send(error.details[0].message)
-  try {
-    // Check if phone number already exists
-    const existingUserByPhone = await UserModel.getUserByPhone(phone);
-    if (existingUserByPhone.length > 0) {
-      return res.status(409).json({ msg: 'Phone number already registered' });
-    }
 
-    // Check if email already exists
-    const existingUserByEmail = await UserModel.getUserByEmail(email);
-    if (existingUserByEmail.length > 0) {
-      return res.status(409).json({ msg: 'Email already registered' });
-    }
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const newUser = await UserModel.registerUser(f_name, l_name, phone, hashedPassword, 'admin', email,username);
-
-
-    const payload = { user: { id: newUser.insertId, phone, role: 'user' } };
-    const token = authService.generateToken(payload);
-
-    res.cookie('jwt', token, {
-      httpOnly: true,
-      // secure:true, 
-      maxAge: 3600000 * 24,
-    });
-    res.json({
-      msg: 'Registration successful',
-      id: newUser.insertId,
-      first_name: f_name,
-      last_name: l_name,
-      email: email,
-      phone: phone
-    });
-  } catch (err) {
-    console.error("Error in register:", err.message);
-    return res.status(500).json({ msg: 'internal Server error' });
-  }
-};
 
 
 exports.loginWithUsername = async (req, res) => {
@@ -96,38 +54,7 @@ exports.loginWithUsername = async (req, res) => {
   }
 };
 
-//validations
-function validateRegisterUser(user) {
-  const userSchema = Joi.object({
-    f_name: Joi.string()
-      .min(1)
-      .max(50)
-      .required(),
 
-    l_name: Joi.string()
-      .min(1)
-      .max(50)
-      .required(),
-
-    email: Joi.string()
-      .email()
-      .max(100)
-      .optional(),
-
-    phone: Joi.string()
-      .length(10)  // Assuming you want a fixed length for phone numbers
-      .pattern(/^[0-9]+$/) // Only numbers
-      .required(),
-      username:Joi.string().max(100).required(),
-
-    password: Joi.string()
-      .min(6) // Minimum password length
-      .max(255)
-      .required(),
-
-  });
-  return userSchema.validate(user)
-}
 
 function validateLoginWithUsernameCredentials(userCredentials) {
   const schema = Joi.object({
