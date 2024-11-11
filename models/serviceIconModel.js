@@ -65,7 +65,7 @@ const ServiceIcon = {
                 }
     
                 // Add the serviceId and iconId to the end of the values array for the WHERE clause
-                values.push( parseInt(icon.id),parseInt(serviceId));
+                values.push( parseInt(icon.icon_id),parseInt(serviceId));
     
                 // Construct the query dynamically
                 const query = `UPDATE service_icons SET ${updateFields.join(', ')} WHERE id = ? AND service_id = ?`;

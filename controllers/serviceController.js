@@ -164,7 +164,7 @@ function validateUpdateService(updateData) {
             ar_title: Joi.string().max(255).required()
         })).optional(),
         icons_to_update: Joi.array().items(Joi.object({
-            id: Joi.number().integer().required(),
+            icon_id: Joi.number().integer().required(),
             icon_name: Joi.string().optional(),
             ar_title: Joi.string().max(255).optional(),
             en_title: Joi.string().max(255).optional(),
