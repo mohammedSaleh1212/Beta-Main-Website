@@ -6,7 +6,7 @@ const nodemailer = require('nodemailer');
 const fs = require('fs');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-const helmet = require('helmet')
+const helmetConfig = require('./config/helmet')
 
 
 const userRoutes = require('./routes/userRoutes')
@@ -21,10 +21,11 @@ if(!process.env.JWT_SECRET) {
     console.log('FATAL ERROR : jwt private key is not defined')
     process.exit(1)
     }
+const isProduction = process.env.NODE_ENV === 'production'; // Check if running in production
 
 const app = express();
 app.use(cookieParser())
-app.use(helmet())
+app.use(helmetConfig(isProduction))
     
 app.use(express.json());
 // app.use(cors());

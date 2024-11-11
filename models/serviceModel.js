@@ -53,7 +53,6 @@ const Service = {
             FROM services s
             LEFT JOIN service_icons i ON s.id = i.service_id
         `);
-        console.log(services)
 
         // Group the services by ID to associate each service with its icons
         const groupedServices = services.reduce((acc, service) => {
