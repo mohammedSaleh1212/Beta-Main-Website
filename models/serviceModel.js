@@ -49,17 +49,18 @@ const Service = {
     try {
         // Query to get services and associated icons
         const [services] = await connection.query(`
-            SELECT s.id, s.en_title, s.ar_title, s.en_description, s.ar_description, i.icon_name, i.en_title AS icon_en_title, i.ar_title AS icon_ar_title
+            SELECT s.id, s.en_title, s.ar_title, s.en_description, s.ar_description,i.id AS icon_id, i.icon_name, i.en_title AS icon_en_title, i.ar_title AS icon_ar_title
             FROM services s
             LEFT JOIN service_icons i ON s.id = i.service_id
         `);
+        console.log(services)
 
         // Group the services by ID to associate each service with its icons
         const groupedServices = services.reduce((acc, service) => {
-            const { id, en_title, ar_title, en_description, ar_description, icon_name, icon_en_title, icon_ar_title } = service;
-
+            const { id, en_title, ar_title, en_description, ar_description,icon_id, icon_name, icon_en_title, icon_ar_title } = service;
             // If the service doesn't exist in the accumulator, create it
             if (!acc[id]) {
+
                 acc[id] = {
                     id,
                     en_title,
@@ -73,6 +74,7 @@ const Service = {
             // Add the icon to the icons array for the current service
             if (icon_name) {
                 acc[id].icons.push({
+                    icon_id:icon_id,
                     icon_name: icon_name,
                     en_title: icon_en_title,
                     ar_title: icon_ar_title
