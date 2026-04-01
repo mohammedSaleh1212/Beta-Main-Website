@@ -1,114 +1,91 @@
 const mysql = require('mysql2');
 
-// إعداد الاتصال بقاعدة البيانات (بدون تحديد قاعدة البيانات هنا)
+// إعداد الاتصال بقاعدة البيانات (بدون تحديد قاعدة بيانات هنا)
 const connection = mysql.createConnection({
   host: 'localhost',
-  user: 'root', // استخدم اسم المستخدم الخاص بك
-  password: '',
-  multipleStatements: true,  // استخدم كلمة المرور الخاصة بك
+  user: 'root', // اسم المستخدم الخاص بك
+  password: '', // كلمة المرور الخاصة بك
+  multipleStatements: true, // يسمح بتنفيذ أوامر متعددة
 });
 
 // سكربتات SQL لإنشاء قاعدة البيانات والجداول
-const createDatabase = `CREATE DATABASE IF NOT EXISTS main_website;`;
-// const useDatabase = `USE main_website;`;
+const createDatabase = `CREATE DATABASE IF NOT EXISTS ecommerce_accounting;`;
+
 const createTables = `
 CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  f_name VARCHAR(50) NOT NULL,
-  l_name VARCHAR(50) NOT NULL,
-  email VARCHAR(100) UNIQUE NULL,
-  phone VARCHAR(15) UNIQUE NOT NULL,
-  password VARCHAR(255) NOT NULL,
-  username VARCHAR(50) NOT NULL UNIQUE,   -- New unique, non-nullable username field
-  role ENUM('admin', 'user') DEFAULT 'user'
+  name VARCHAR(255) NOT NULL,
+  role ENUM('admin', 'data_entry') NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-
-CREATE TABLE IF NOT EXISTS social_media_links (
-    id INT AUTO_INCREMENT PRIMARY KEY,     -- Unique identifier for each social media link
-    ar_title VARCHAR(255) NOT NULL,         -- Title in Arabic (e.g., 'فيسبوك')
-    en_title VARCHAR(255) NOT NULL,         -- Title in English (e.g., 'Facebook')
-    icon_name VARCHAR(100) NOT NULL,        -- Icon name, e.g., 'fa-facebook'
-    href VARCHAR(255) NOT NULL            -- URL to the social media profile
-
-);
-CREATE TABLE IF NOT EXISTS open_positions (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    en_title VARCHAR(255) NOT NULL,
-    en_description TEXT,                      -- English Description
-    en_department VARCHAR(255),
-    en_location VARCHAR(255),
-    en_type VARCHAR(100),
-    en_responsibilities LONGTEXT,             -- English Responsibilities (HTML)
-    en_qualifications LONGTEXT,               -- English Qualifications (HTML)
-    en_preferredSkills LONGTEXT,              -- English Preferred Skills (HTML)
-    
-    ar_title VARCHAR(255) NOT NULL,
-    ar_description TEXT,                      -- Arabic Description
-    ar_department VARCHAR(255),
-    ar_location VARCHAR(255),
-    ar_type VARCHAR(100),
-    ar_responsibilities LONGTEXT,             -- Arabic Responsibilities (HTML)
-    ar_qualifications LONGTEXT,               -- Arabic Qualifications (HTML)
-    ar_preferredSkills LONGTEXT
-);
-CREATE TABLE IF NOT EXISTS terms_of_use (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    en_content TEXT NOT NULL,
-    ar_content TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS privacy_policy (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    en_content TEXT NOT NULL,
-    ar_content TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS services (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    en_title VARCHAR(255) NOT NULL,
-    ar_title VARCHAR(255) NOT NULL,
-    en_description TEXT,
-    ar_description TEXT
-);
-CREATE TABLE IF NOT EXISTS service_icons (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    service_id INT NOT NULL,
-    icon_name VARCHAR(100) NOT NULL,        -- Store icon name as a string
-    en_title VARCHAR(255) NOT NULL,
-    ar_title VARCHAR(255) NOT NULL,
-    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
+CREATE TABLE IF NOT EXISTS products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  stock_quantity INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS sales (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT NOT NULL,
+  quantity_sold INT NOT NULL,
+  total_price DECIMAL(10,2) NOT NULL,
+  sales_rep_percentage DECIMAL(5,2),
+  delivery_cost DECIMAL(10,2),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (product_id) REFERENCES products(id)
+);
 
+CREATE TABLE IF NOT EXISTS expenses (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  type ENUM('advertising', 'transport', 'miscellaneous') NOT NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-`
+CREATE TABLE IF NOT EXISTS inventory (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT NOT NULL,
+  remaining_stock INT NOT NULL,
+  alert_threshold INT DEFAULT 5,
+  FOREIGN KEY (product_id) REFERENCES products(id)
+);
 
+CREATE TABLE IF NOT EXISTS permissions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  can_view_ads BOOLEAN DEFAULT FALSE,
+  can_view_profits BOOLEAN DEFAULT FALSE,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+`;
 
 // تنفيذ إنشاء قاعدة البيانات
 connection.query(createDatabase, (err) => {
   if (err) {
-    console.error('Error creating database:', err.message);
+    console.error('❌ Error creating database:', err.message);
     return;
   }
-  console.log('Database created successfully.');
+  console.log('✅ Database created successfully.');
 
   // تحديد قاعدة البيانات للاستخدام
-  connection.changeUser({ database: 'main_website' }, (err) => {
+  connection.changeUser({ database: 'ecommerce_accounting' }, (err) => {
     if (err) {
-      console.error('Error switching to database:', err.message);
+      console.error('❌ Error switching to database:', err.message);
       return;
     }
-    console.log('Switched to main_website database.');
+    console.log('✅ Switched to ecommerce_accounting database.');
 
     // تنفيذ إنشاء الجداول
     connection.query(createTables, (err) => {
       if (err) {
-
-        console.error('Error executing script:', err);
+        console.error('❌ Error executing script:', err);
         return;
       }
-      console.log('Database and tables created successfully!');
-
+      console.log('✅ Database and tables created successfully!');
       connection.end(); // إنهاء الاتصال بقاعدة البيانات
-    })
-  })
+    });
+  });
 });
